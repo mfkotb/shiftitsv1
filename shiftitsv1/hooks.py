@@ -20,17 +20,32 @@ add_to_apps_screen = [
 ]
 
 # Desk assets
+# nginx serves /assets with a 1-year cache and these plain files carry no build
+# hash, so browsers would keep an old copy after every update. Add a content hash.
+# (Not *.bundle.css: Frappe would auto-mirror those for Arabic and double-flip our RTL rules.)
+def _v(path: str) -> str:
+	import hashlib
+	import os
+
+	file = os.path.join(os.path.dirname(__file__), "public", path.split("/assets/shiftitsv1/", 1)[1])
+	try:
+		with open(file, "rb") as f:
+			return f"{path}?v={hashlib.md5(f.read()).hexdigest()[:10]}"
+	except OSError:
+		return path
+
+
 app_include_css = [
-	"/assets/shiftitsv1/css/shift.css",
-	"/assets/shiftitsv1/css/salis_assistant.css",
+	_v("/assets/shiftitsv1/css/shift.css"),
+	_v("/assets/shiftitsv1/css/salis_assistant.css"),
 ]
 app_include_js = [
-	"/assets/shiftitsv1/js/shift.js",
-	"/assets/shiftitsv1/js/salis_assistant.js",
+	_v("/assets/shiftitsv1/js/shift.js"),
+	_v("/assets/shiftitsv1/js/salis_assistant.js"),
 ]
 
 # Website / login page: CSS only (shift.js needs the desk and must not run here)
-web_include_css = "/assets/shiftitsv1/css/shift.css"
+web_include_css = _v("/assets/shiftitsv1/css/shift.css")
 
 # "/" -> Salis dashboard. (/app/* is redirected to /desk/* by Frappe v16 itself.)
 website_redirects = [

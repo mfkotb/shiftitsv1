@@ -1,4 +1,5 @@
 import frappe
+from frappe import _
 from frappe.query_builder.functions import Sum
 from frappe.utils import flt, get_first_day, get_last_day, getdate
 
@@ -14,6 +15,10 @@ def get_profit_from_gl(year: int, company: str | None = None) -> dict:
 
 	year = int(year)
 	company = company or frappe.defaults.get_user_default("company")
+	if not company:
+		frappe.throw(_("Please set a default Company"))
+	# doctype-level read is not enough: respect User Permissions on Company
+	frappe.has_permission("Company", "read", doc=company, throw=True)
 	from_date = get_first_day(getdate(f"{year}-01-01"))
 	to_date = get_last_day(getdate(f"{year}-12-01"))
 

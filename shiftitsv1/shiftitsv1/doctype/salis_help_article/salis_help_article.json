@@ -4,7 +4,7 @@
  "allow_rename": 1,
  "autoname": "field:article_id",
  "creation": "2026-11-23 20:32:16.254444",
- "description": "Help articles shown in the Salis assistant (\u0627\u0633\u0623\u0644).",
+ "description": "Help articles shown in the Salis assistant (اسأل).",
  "doctype": "DocType",
  "editable_grid": 1,
  "engine": "InnoDB",
@@ -107,7 +107,7 @@
  "index_web_pages_for_search": 1,
  "link_display_mode": "Search",
  "links": [],
- "modified": "2026-11-23 20:32:16.254444",
+ "modified": "2026-12-03 20:00:00.000000",
  "modified_by": "Administrator",
  "module": "ShiftITsV1",
  "name": "Salis Help Article",
@@ -127,16 +127,10 @@
    "write": 1
   },
   {
-   "create": 1,
-   "delete": 1,
-   "email": 1,
-   "export": 1,
-   "print": 1,
    "read": 1,
    "report": 1,
-   "role": "All",
-   "share": 1,
-   "write": 1
+   "print": 1,
+   "role": "Desk User"
   }
  ],
  "row_format": "Dynamic",

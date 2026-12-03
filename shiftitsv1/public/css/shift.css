@@ -691,6 +691,19 @@ button.btn.btn-primary.primary-action {
   transition: background-color 0.2s ease;
 }
 
+/* v16 makes the activity cell (like / time / comments) a sticky column with its
+   own background and a 2px separator, so it ignored the striped row colour above
+   and looked cut off from the row. Let it take the row's colour (and hover).
+   `inherit` keeps it opaque, so rows scrolled under the sticky cell stay hidden. */
+.frappe-list .list-row-container .list-row,
+.frappe-list .list-row-container .list-row .level-right {
+  background-color: inherit !important;
+}
+.frappe-list .list-row-container .list-row .level-right {
+  border-left: none !important;
+  border-right: none !important;
+}
+
 /* input[data-fieldname="customer"] {
     width: 235% !important; 
 } */
@@ -1111,21 +1124,44 @@ header.navbar:has(.salis-topbar) {
   .salis-topbar .salis-mega-menu { background: rgba(40, 40, 42, 0.96); }
 }
 
-/* Inline labels squeeze inputs in narrow columns (4–5 column sections):
-   stack the label above the input there. */
-.form-column.col-sm-20 .frappe-control .form-group,
-.form-column.col-sm-3 .frappe-control .form-group {
+/* Inline labels squeeze inputs in narrow columns: stack the label above the
+   input in every section with 3 or more columns. Frappe gives those columns
+   col-sm-4 (3), col-sm-3 (4), col-sm-20 (5), col-sm-2 (6) or col-sm-1 (7+);
+   only 1- and 2-column sections (col-sm-12 / col-sm-6) keep inline labels. */
+.form-column:not(.col-sm-12):not(.col-sm-6) .frappe-control .form-group {
   flex-direction: column;
   align-items: stretch;
   gap: 4px;
 }
-.form-column.col-sm-20 .frappe-control .control-label,
-.form-column.col-sm-3 .frappe-control .control-label {
+.form-column:not(.col-sm-12):not(.col-sm-6) .frappe-control .control-label {
   white-space: normal;
 }
-.form-column.col-sm-20 .frappe-control.input-max-width,
-.form-column.col-sm-3 .frappe-control.input-max-width {
+.form-column:not(.col-sm-12):not(.col-sm-6) .frappe-control.input-max-width {
   max-width: none;
+}
+/* Inline labels (1–2 columns): a long label may wrap but never pushes over
+   the input — cap it so the input keeps at least 60% of the row. */
+.form-column.col-sm-12 .frappe-control .control-label,
+.form-column.col-sm-6 .frappe-control .control-label {
+  white-space: normal;
+  max-width: 40%;
+}
+.frappe-control .control-input-wrapper {
+  min-width: 0;
+}
+
+/* Many-column sections (e.g. Sales Invoice totals: 9 columns, 4 of them empty
+   after the v15 -> v16 field-order drift). Frappe counts empty columns too, so
+   each gets col-sm-1 (8% wide) and values are crushed. In sections with 3+
+   columns: drop the empty ones, let the rest share the row, and wrap onto a
+   new line below ~180px each (narrow / minimised windows). */
+.form-section .section-body > .form-column:not(.col-sm-12):not(.col-sm-6):not(:has(.frappe-control:not(.hide-control))) {
+  display: none !important;
+}
+.form-section .section-body > .form-column:not(.col-sm-12):not(.col-sm-6) {
+  flex: 1 1 180px;
+  max-width: 100%;
+  min-width: 0;
 }
 
 /* The footer must never become a column of the v16 flex layout */

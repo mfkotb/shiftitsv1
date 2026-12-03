@@ -8,6 +8,7 @@ import re
 import frappe
 from frappe import _
 from frappe.utils import strip_html
+from frappe.utils.html_utils import sanitize_html
 
 # Doctypes offered as "screens" in search results (the ones Salis shows to customers).
 SALIS_SCREENS = [
@@ -293,7 +294,8 @@ def get_article(name: str) -> dict:
 	return {
 		"name": a.name,
 		"title": _pick(a, "title"),
-		"body": _pick(a, "body"),
+		# rendered as HTML in the panel: sanitize again, never trust what is stored
+		"body": sanitize_html(_pick(a, "body"), always_sanitize=True),
 		"module": _(a.module),
 		"related_doctype": a.related_doctype,
 	}
