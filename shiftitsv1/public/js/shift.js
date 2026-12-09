@@ -20,6 +20,7 @@
 	// =====================================================================
 	// CONFIG — to add a module, add one entry to `modules`. Nothing else.
 	// A module with a `menu` opens it on click; one without a menu needs a `route`.
+	// `roles`: show the module only to users with one of these roles.
 	// =====================================================================
 	const SALIS_CONFIG = {
 		landing_page: "home-page", // empty desk route goes here
@@ -47,6 +48,7 @@
 					{ label: "Purchase Order", route: ["purchase-order"] },
 					{ label: "Purchase Receipt", route: ["purchase-receipt"] },
 					{ label: "Purchase Invoice", route: ["purchase-invoice"] },
+					{ label: "Landed Cost Voucher", route: ["landed-cost-voucher"] },
 				],
 			},
 			{
@@ -86,6 +88,18 @@
 					{ label: "Manufacture Entries", route: ["stock-entry", { purpose: "Manufacture" }] },
 				],
 			},
+			{
+				// Egyptian Tax Authority e-invoicing (eta_integration app)
+				key: "eta",
+				title: "ETA",
+				icon: "eta.svg",
+				roles: ["ETA Signer"],
+				menu: [
+					{ label: "ETA Received Document", route: ["eta-received-document"] },
+					{ label: "ETA VAT Return", route: ["query-report", "ETA VAT Return"] },
+					{ label: "ETA Settings", route: ["eta-settings"] },
+				],
+			},
 			{ key: "reports", title: "Reports", icon: "business.png", route: ["reports"] },
 		],
 
@@ -118,7 +132,7 @@
 		// English labels of menu items / buttons to remove; the translated label is matched too.
 		hidden_menu_labels: [
 			"Supplier Quotation", "Quotation", "Material Request", "Transit Entry",
-			"Expired Batches", "Fetch Timesheet", "Product Bundle", "Landed Cost Voucher",
+			"Expired Batches", "Fetch Timesheet", "Product Bundle",
 			"Retention Stock Entry", "Asset", "Asset Movement", "Download Report",
 			"Quality Inspection(s)", "Packing Slip",
 		],
@@ -160,6 +174,9 @@
 		frappe.session.user === "Administrator" ||
 		SALIS_CONFIG.full_access_roles.some((r) => frappe.user?.has_role?.(r));
 	const is_rtl = () => (frappe.boot.lang || "en") === "ar";
+	/** Modules this user may see (a module with `roles` needs one of them). */
+	const visible_modules = () =>
+		SALIS_CONFIG.modules.filter((m) => !m.roles || m.roles.some((r) => frappe.user?.has_role?.(r)));
 	const esc = (s) => frappe.utils.escape_html(String(s ?? ""));
 
 	/** Desk URL that works on /app (v15) and /desk (v16). */
@@ -211,7 +228,7 @@
 			</div>
 			<div class="custom-navbar-buttons">`;
 
-		for (const mod of SALIS_CONFIG.modules) {
+		for (const mod of visible_modules()) {
 			const icon = mod.icon.startsWith("/") ? mod.icon : IMG + mod.icon;
 			html += `
 				<div class="salis-module ${mod.key}-wrapper" data-module="${esc(mod.key)}">

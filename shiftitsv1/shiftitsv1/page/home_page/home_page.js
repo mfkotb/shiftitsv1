@@ -10,6 +10,7 @@ class SalisHomePage {
 	static MENU = [
 		["Company", "fa-building", ["company"]],
 		["User", "fa-user", ["user"]],
+		["Employee", "fa-id-badge", ["employee"]],
 		["Chart of Accounts", "fa-sitemap", ["account", "view", "tree"]],
 		["Cost Center", "fa-project-diagram", ["cost-center"]],
 		["POS Profile", "fa-shopping-cart", ["pos-profile"]],
@@ -20,6 +21,7 @@ class SalisHomePage {
 		["Supplier Group", "fa-people-carry", ["supplier-group"]],
 		["Items", "fa-box", ["item"]],
 		["Item Group", "fa-boxes", ["item-group"]],
+		["Item Price", "fa-tags", ["item-price"]],
 		["UOM", "fa-cube", ["uom"]],
 		["Sales Persons", "fa-users", ["sales-person"]],
 		// Manufacturing

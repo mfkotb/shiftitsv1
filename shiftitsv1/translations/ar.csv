@@ -393,3 +393,6 @@ Fetch Timesheet,جلب سجلات الوقت
 Get Timesheets,جلب سجلات الوقت
 Retain Sample,الاحتفاظ بعينة
 (FIFO),(الوارد أولًا يُصرف أولًا)
+ETA Received Document,المستندات الواردة (المنظومة)
+ETA Settings,إعدادات المنظومة
+Landed Cost Voucher,قسيمة التكاليف الواصلة
