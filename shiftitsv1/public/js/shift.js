@@ -21,6 +21,9 @@
 	// CONFIG — to add a module, add one entry to `modules`. Nothing else.
 	// A module with a `menu` opens it on click; one without a menu needs a `route`.
 	// `roles`: show the module only to users with one of these roles.
+	// `app`: show the module only when that app is installed on the site, so a
+	//        module for an optional app never links to doctypes that don't exist.
+	// Menu items with a `doctype` are shown only if the user can read it.
 	// =====================================================================
 	const SALIS_CONFIG = {
 		landing_page: "home-page", // empty desk route goes here
@@ -93,11 +96,29 @@
 				key: "eta",
 				title: "ETA",
 				icon: "eta.svg",
+				app: "eta_integration",
 				roles: ["ETA Signer"],
 				menu: [
 					{ label: "ETA Received Document", route: ["eta-received-document"] },
 					{ label: "ETA VAT Return", route: ["query-report", "ETA VAT Return"] },
 					{ label: "ETA Settings", route: ["eta-settings"] },
+				],
+			},
+			{
+				// Cash / treasury management (treasury app, optional)
+				key: "treasury",
+				title: "Treasury",
+				icon: "treasury.svg",
+				app: "treasury",
+				roles: ["Treasury Cashier", "Treasury Manager", "Treasury Approver"],
+				menu: [
+					{ label: "Treasury Voucher", doctype: "Treasury Voucher", route: ["treasury-voucher"] },
+					{ label: "Treasury Transfer", doctype: "Treasury Transfer", route: ["treasury-transfer"] },
+					{ label: "Treasury Closing", doctype: "Treasury Closing", route: ["treasury-closing"] },
+					{ label: "Treasury", doctype: "Treasury", route: ["treasury"] },
+					{ label: "Treasury Item", doctype: "Treasury Item", route: ["treasury-item"] },
+					{ label: "Treasury Denomination", doctype: "Treasury Denomination", route: ["treasury-denomination"] },
+					{ label: "Treasury Settings", doctype: "Treasury Settings", route: ["treasury-settings"] },
 				],
 			},
 			{ key: "reports", title: "Reports", icon: "business.png", route: ["reports"] },
@@ -174,9 +195,20 @@
 		frappe.session.user === "Administrator" ||
 		SALIS_CONFIG.full_access_roles.some((r) => frappe.user?.has_role?.(r));
 	const is_rtl = () => (frappe.boot.lang || "en") === "ar";
-	/** Modules this user may see (a module with `roles` needs one of them). */
+	/** Installed on this site? (boot.versions lists every installed app) */
+	const app_installed = (app) => !app || !!frappe.boot.versions?.[app];
+	const can_read = (dt) => !dt || !frappe.model?.can_read || frappe.model.can_read(dt);
+	/**
+	 * Modules this user may see, with their menus cut down to what the user can open.
+	 * A module needs its `app` installed and one of its `roles`; a menu-only module
+	 * whose menu ends up empty is dropped.
+	 */
 	const visible_modules = () =>
-		SALIS_CONFIG.modules.filter((m) => !m.roles || m.roles.some((r) => frappe.user?.has_role?.(r)));
+		SALIS_CONFIG.modules
+			.filter((m) => app_installed(m.app))
+			.filter((m) => !m.roles || m.roles.some((r) => frappe.user?.has_role?.(r)))
+			.map((m) => (m.menu ? { ...m, menu: m.menu.filter((i) => can_read(i.doctype)) } : m))
+			.filter((m) => m.route || m.menu?.length);
 	const esc = (s) => frappe.utils.escape_html(String(s ?? ""));
 
 	/** Desk URL that works on /app (v15) and /desk (v16). */
@@ -615,5 +647,5 @@
 	});
 
 	// exposed for debugging / other scripts
-	window.salis = { config: SALIS_CONFIG, run_rules, desk_url };
+	window.salis = { config: SALIS_CONFIG, run_rules, desk_url, visible_modules };
 })();
