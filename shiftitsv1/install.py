@@ -68,5 +68,8 @@ def after_install():
 
 
 def after_migrate():
+	from shiftitsv1.treasury_sidebar import sync_treasury_sidebar
+
 	ensure_fetch_source_fields()
 	seed_help_articles()
+	sync_treasury_sidebar()

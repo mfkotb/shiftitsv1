@@ -1117,6 +1117,17 @@ header.navbar:has(.salis-topbar) {
 .salis-topbar[dir="rtl"] .sub-menu .menu-item a:hover {
   box-shadow: inset -3px 0 0 var(--salis-orange);
 }
+/* Titled group inside a mega menu, e.g. Treasury > Master Data */
+.salis-topbar .sub-menu .menu-heading {
+  margin: 8px 14px 4px;
+  padding-top: 10px;
+  border-top: 1px solid rgba(255, 255, 255, 0.18);
+  color: rgba(255, 255, 255, 0.6);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
 
 /* Browsers without backdrop-filter: keep it readable */
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {

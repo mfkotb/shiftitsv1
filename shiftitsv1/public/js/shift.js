@@ -23,7 +23,9 @@
 	// `roles`: show the module only to users with one of these roles.
 	// `app`: show the module only when that app is installed on the site, so a
 	//        module for an optional app never links to doctypes that don't exist.
-	// Menu items with a `doctype` are shown only if the user can read it.
+	// Menu items with a `doctype` are shown only if the user can read it, and items with
+	// `roles` only to users with one of them. `{ heading: "..." }` starts a titled group,
+	// shown only when an item follows it.
 	// =====================================================================
 	const SALIS_CONFIG = {
 		landing_page: "home-page", // empty desk route goes here
@@ -115,6 +117,13 @@
 					{ label: "Treasury Voucher", doctype: "Treasury Voucher", route: ["treasury-voucher"] },
 					{ label: "Treasury Transfer", doctype: "Treasury Transfer", route: ["treasury-transfer"] },
 					{ label: "Treasury Closing", doctype: "Treasury Closing", route: ["treasury-closing"] },
+					{
+						label: "Treasury Desk",
+						route: ["treasury-desk"],
+						// the page's own roles
+						roles: ["Treasury Cashier", "Treasury Manager", "Accounts Manager"],
+					},
+					{ heading: "Master Data" },
 					{ label: "Treasury", doctype: "Treasury", route: ["treasury"] },
 					{ label: "Treasury Item", doctype: "Treasury Item", route: ["treasury-item"] },
 					{ label: "Treasury Denomination", doctype: "Treasury Denomination", route: ["treasury-denomination"] },
@@ -198,6 +207,12 @@
 	/** Installed on this site? (boot.versions lists every installed app) */
 	const app_installed = (app) => !app || !!frappe.boot.versions?.[app];
 	const can_read = (dt) => !dt || !frappe.model?.can_read || frappe.model.can_read(dt);
+	const has_any_role = (roles) => !roles || roles.some((r) => frappe.user?.has_role?.(r));
+	/** Menu items the user can open; a heading stays only when an item follows it. */
+	const visible_menu = (menu) =>
+		menu
+			.filter((i) => i.heading || (can_read(i.doctype) && has_any_role(i.roles)))
+			.filter((i, n, all) => !i.heading || (all[n + 1] && !all[n + 1].heading));
 	/**
 	 * Modules this user may see, with their menus cut down to what the user can open.
 	 * A module needs its `app` installed and one of its `roles`; a menu-only module
@@ -206,9 +221,9 @@
 	const visible_modules = () =>
 		SALIS_CONFIG.modules
 			.filter((m) => app_installed(m.app))
-			.filter((m) => !m.roles || m.roles.some((r) => frappe.user?.has_role?.(r)))
-			.map((m) => (m.menu ? { ...m, menu: m.menu.filter((i) => can_read(i.doctype)) } : m))
-			.filter((m) => m.route || m.menu?.length);
+			.filter((m) => has_any_role(m.roles))
+			.map((m) => (m.menu ? { ...m, menu: visible_menu(m.menu) } : m))
+			.filter((m) => m.route || m.menu?.some((i) => !i.heading));
 	const esc = (s) => frappe.utils.escape_html(String(s ?? ""));
 
 	/** Desk URL that works on /app (v15) and /desk (v16). */
@@ -273,6 +288,10 @@
 			if (mod.menu?.length) {
 				html += `<div class="salis-mega-menu ${mod.key}-mega-menu"><ol class="sub-menu">`;
 				mod.menu.forEach((item, i) => {
+					if (item.heading) {
+						html += `<li class="menu-heading">${esc(__(item.heading))}</li>`;
+						return;
+					}
 					const color = ["item--a", "item--b", "item--c"][i % 3];
 					html += `<li class="menu-item ${color}">
 						<a href="${desk_url(item.route)}"><span>${esc(__(item.label))}</span></a>
