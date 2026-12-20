@@ -5,8 +5,20 @@ frappe.pages["home-page"].on_page_load = function (wrapper) {
 	new SalisHomePage(page, wrapper);
 };
 
+const TREASURY_ROLES = ["Treasury Cashier", "Treasury Manager", "Treasury Approver"];
+
+/** Sidebar entry visible to this user? (see `only` on SalisHomePage.MENU) */
+function menu_entry_visible(only) {
+	if (!only) return true;
+	if (only.app && !frappe.boot.versions?.[only.app]) return false;
+	if (only.roles && !only.roles.some((r) => frappe.user.has_role(r))) return false;
+	return !only.doctype || frappe.model.can_read(only.doctype);
+}
+
 class SalisHomePage {
-	// Left menu: [label, icon, route]
+	// Left menu: [label, icon, route, only?]
+	// `only` (optional) shows the entry only when { app } is installed, the user has one
+	// of { roles } and can read { doctype } — for master data of optional apps.
 	static MENU = [
 		["Company", "fa-building", ["company"]],
 		["User", "fa-user", ["user"]],
@@ -27,6 +39,11 @@ class SalisHomePage {
 		// Manufacturing
 		["Bill of Materials", "fa-list-alt", ["bom"]],
 		["Workstation", "fa-industry", ["workstation"]],
+		// Treasury master data (treasury app, optional)
+		["Treasury", "fa-vault", ["treasury"], { app: "treasury", roles: TREASURY_ROLES, doctype: "Treasury" }],
+		["Treasury Item", "fa-list-check", ["treasury-item"], { app: "treasury", roles: TREASURY_ROLES, doctype: "Treasury Item" }],
+		["Treasury Denomination", "fa-coins", ["treasury-denomination"], { app: "treasury", roles: TREASURY_ROLES, doctype: "Treasury Denomination" }],
+		["Treasury Settings", "fa-gear", ["treasury-settings"], { app: "treasury", roles: TREASURY_ROLES, doctype: "Treasury Settings" }],
 	];
 
 	// Overview counters: [label, icon, doctype, filters]
@@ -50,11 +67,13 @@ class SalisHomePage {
 	}
 
 	render_body() {
-		const menu = SalisHomePage.MENU.map(
-			([label, icon, route], i) => `
-				<div class="menu-item" data-idx="${i}">
+		// data-idx stays the position in MENU, so hidden entries don't shift the click handler
+		const menu = SalisHomePage.MENU.map(([label, icon, route, only], i) =>
+			menu_entry_visible(only)
+				? `<div class="menu-item" data-idx="${i}">
 					<i class="fas ${icon}"></i><span>${__(label)}</span>
 				</div>`
+				: ""
 		).join("");
 
 		const stats = SalisHomePage.STATS.map(

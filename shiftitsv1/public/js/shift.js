@@ -123,11 +123,7 @@
 						// the page's own roles
 						roles: ["Treasury Cashier", "Treasury Manager", "Accounts Manager"],
 					},
-					{ heading: "Master Data" },
-					{ label: "Treasury", doctype: "Treasury", route: ["treasury"] },
-					{ label: "Treasury Item", doctype: "Treasury Item", route: ["treasury-item"] },
-					{ label: "Treasury Denomination", doctype: "Treasury Denomination", route: ["treasury-denomination"] },
-					{ label: "Treasury Settings", doctype: "Treasury Settings", route: ["treasury-settings"] },
+					// master data (Treasury, Item, Denomination, Settings) is in the dashboard sidebar
 				],
 			},
 			{ key: "reports", title: "Reports", icon: "business.png", route: ["reports"] },
